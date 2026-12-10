@@ -25,7 +25,7 @@ public class Log(IMediator mediator)
     Summary(s =>
     {
       s.Summary = "Log a bodyweight entry";
-      s.Description = "Records a family member's bodyweight (in kg) for a given date. Entries are append-only; several entries on the same date are all kept.";
+      s.Description = "Records a family member's bodyweight (in kg) for a given date. Several entries on the same date are all kept; a mistaken entry can be corrected with PUT.";
       s.ExampleRequest = new LogBodyMetricRequest
       {
         FamilyMemberId = 1,

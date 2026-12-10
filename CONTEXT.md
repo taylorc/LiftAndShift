@@ -29,7 +29,7 @@ The load a Family Member lifts for a given lift's work sets in a session. Establ
 _Avoid_: Working weight, target weight
 
 **Body Metric**:
-A single bodyweight entry (in kg) a Family Member records for a given date. An append-only history — never edited or deleted, and several entries on the same date are all kept. Currently bodyweight only; nothing in the app reads or reacts to it yet.
+A single bodyweight entry (in kg) a Family Member records for a given date. A history that only grows — entries are never deleted, and several entries on the same date are all kept. An entry can be corrected (date and weight) to fix a data entry mistake, but never moved to another Family Member. Currently bodyweight only; nothing in the app reads or reacts to it yet.
 _Avoid_: Weigh-in, measurement (Body Metric does not cover height, body-fat, or tape measurements)
 
 ## Branding

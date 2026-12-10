@@ -13,6 +13,7 @@ global using LiftAndShift.Core.WorkWeightAggregate;
 global using LiftAndShift.UseCases.BodyMetrics;
 global using LiftAndShift.UseCases.BodyMetrics.Get;
 global using LiftAndShift.UseCases.BodyMetrics.Log;
+global using LiftAndShift.UseCases.BodyMetrics.Update;
 global using LiftAndShift.UseCases.Contributors.Create;
 global using LiftAndShift.UseCases.FamilyMembers.Create;
 global using LiftAndShift.UseCases.FamilyMembers.Get;

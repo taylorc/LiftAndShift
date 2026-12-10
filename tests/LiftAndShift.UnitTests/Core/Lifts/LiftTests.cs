@@ -55,8 +55,8 @@ public class LiftTests
   [InlineData("Squat", 5)]
   [InlineData("Press", 2.5)]
   [InlineData("BenchPress", 2.5)]
-  [InlineData("Row", 5)]
-  [InlineData("LatPulldown", 5)]
+  [InlineData("Row", 2.5)]
+  [InlineData("LatPulldown", 2.5)]
   [InlineData("Deadlift", 5)]
   public void HasExpectedProgressionIncrement(string liftName, decimal expectedProgressionIncrementKg)
   {

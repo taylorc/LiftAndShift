@@ -6,8 +6,8 @@ public class Lift : SmartEnum<Lift>
   public static readonly Lift Press = new(nameof(Press), 2, openingWeightKg: 20m, incrementKg: 5m, workSetCount: 3, progressionIncrementKg: 2.5m);
   public static readonly Lift BenchPress = new(nameof(BenchPress), 3, openingWeightKg: 20m, incrementKg: 5m, workSetCount: 3, progressionIncrementKg: 2.5m);
   public static readonly Lift Deadlift = new(nameof(Deadlift), 4, openingWeightKg: 70m, incrementKg: 10m, workSetCount: 1, progressionIncrementKg: 5m);
-  public static readonly Lift Row = new(nameof(Row), 5, openingWeightKg: 20m, incrementKg: 5m, workSetCount: 3, progressionIncrementKg: 5m);
-  public static readonly Lift LatPulldown = new(nameof(LatPulldown), 6, openingWeightKg: 20m, incrementKg: 5m, workSetCount: 3, progressionIncrementKg: 5m);
+  public static readonly Lift Row = new(nameof(Row), 5, openingWeightKg: 20m, incrementKg: 5m, workSetCount: 3, progressionIncrementKg: 2.5m);
+  public static readonly Lift LatPulldown = new(nameof(LatPulldown), 6, openingWeightKg: 20m, incrementKg: 5m, workSetCount: 3, progressionIncrementKg: 2.5m);
 
   public decimal OpeningWeightKg { get; }
   public decimal IncrementKg { get; }
