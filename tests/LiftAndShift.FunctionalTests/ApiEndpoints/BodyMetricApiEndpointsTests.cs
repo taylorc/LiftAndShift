@@ -81,6 +81,74 @@ public class BodyMetricApiEndpointsTests(CustomWebApplicationFactory<Program> fa
     _ = await _client.GetAndEnsureNotFoundAsync(GetBodyMetricByIdRequest.BuildRoute(otherId, logged!.Id));
   }
 
+  private async Task<BodyMetricRecord> LogAndReadBodyMetricAsync(int familyMemberId, DateOnly recordedOn, decimal bodyWeightKg)
+  {
+    var response = await LogBodyMetricAsync(familyMemberId, recordedOn, bodyWeightKg);
+    response.EnsureSuccessStatusCode();
+    return (await response.Content.ReadFromJsonAsync<BodyMetricRecord>(TestContext.Current.CancellationToken))!;
+  }
+
+  private async Task<HttpResponseMessage> UpdateBodyMetricAsync(int familyMemberId, int bodyMetricId, DateOnly recordedOn, decimal bodyWeightKg) =>
+    await _client.PutAsJsonAsync(
+      UpdateBodyMetricRequest.BuildRoute(familyMemberId, bodyMetricId),
+      new { RecordedOn = recordedOn, BodyWeightKg = bodyWeightKg });
+
+  [Fact]
+  public async Task CorrectingAnEntryReplacesItsDateAndWeight()
+  {
+    int familyMemberId = await CreateFamilyMemberAsync("Uma", "7777");
+    var logged = await LogAndReadBodyMetricAsync(familyMemberId, TestRecordedOn, 852m);
+    var correctedOn = new DateOnly(2026, 10, 11);
+
+    var updateResponse = await UpdateBodyMetricAsync(familyMemberId, logged.Id, correctedOn, 85.2m);
+    updateResponse.StatusCode.ShouldBe(HttpStatusCode.OK);
+    var updated = await updateResponse.Content.ReadFromJsonAsync<BodyMetricRecord>(TestContext.Current.CancellationToken);
+
+    updated.ShouldBe(new BodyMetricRecord(logged.Id, familyMemberId, correctedOn, 85.2m));
+
+    var fetched = await _client.GetAndDeserializeAsync<BodyMetricRecord>(
+      GetBodyMetricByIdRequest.BuildRoute(familyMemberId, logged.Id));
+    fetched.ShouldBe(updated);
+  }
+
+  [Theory]
+  [InlineData(0)]
+  [InlineData(-1)]
+  public async Task CorrectingAnEntryToANonPositiveWeightReturnsBadRequest(decimal bodyWeightKg)
+  {
+    int familyMemberId = await CreateFamilyMemberAsync($"Vic{bodyWeightKg}", "7888");
+    var logged = await LogAndReadBodyMetricAsync(familyMemberId, TestRecordedOn, 80m);
+
+    var response = await UpdateBodyMetricAsync(familyMemberId, logged.Id, TestRecordedOn, bodyWeightKg);
+
+    response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+  }
+
+  [Fact]
+  public async Task CorrectingANonexistentEntryReturnsNotFound()
+  {
+    int familyMemberId = await CreateFamilyMemberAsync("Wren", "7999");
+
+    var response = await UpdateBodyMetricAsync(familyMemberId, 1_000_000, TestRecordedOn, 80m);
+
+    response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+  }
+
+  [Fact]
+  public async Task CorrectingAnEntryUnderADifferentFamilyMemberReturnsNotFoundAndLeavesItUnchanged()
+  {
+    int ownerId = await CreateFamilyMemberAsync("Xan", "8111");
+    int otherId = await CreateFamilyMemberAsync("Yara", "8222");
+    var logged = await LogAndReadBodyMetricAsync(ownerId, TestRecordedOn, 70m);
+
+    var response = await UpdateBodyMetricAsync(otherId, logged.Id, TestRecordedOn, 99m);
+
+    response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    var fetched = await _client.GetAndDeserializeAsync<BodyMetricRecord>(
+      GetBodyMetricByIdRequest.BuildRoute(ownerId, logged.Id));
+    fetched.ShouldBe(logged);
+  }
+
   [Fact]
   public async Task ListingEntriesReturnsThemMostRecentFirst()
   {

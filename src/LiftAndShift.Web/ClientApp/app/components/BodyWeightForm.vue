@@ -1,20 +1,32 @@
 <script setup lang="ts">
-defineProps<{ submitting: boolean; error: string | null }>()
-const emit = defineEmits<{ submit: [payload: { recordedOn: string; bodyWeightKg: number }] }>()
+type BodyWeightPayload = { recordedOn: string; bodyWeightKg: number }
 
-const recordedOn = ref(todayIsoDate())
-const bodyWeightKg = ref<number | null>(null)
+// With `initial`, the form edits an existing entry: it starts prefilled, keeps its values after
+// submitting, and offers Cancel. Without it, the form logs a new entry and clears the weight after.
+const props = withDefaults(
+  defineProps<{
+    submitting: boolean
+    error: string | null
+    initial?: BodyWeightPayload
+    submitLabel?: string
+  }>(),
+  { initial: undefined, submitLabel: 'Log' }
+)
+const emit = defineEmits<{ submit: [payload: BodyWeightPayload]; cancel: [] }>()
+
+const recordedOn = ref(props.initial?.recordedOn ?? todayIsoDate())
+const bodyWeightKg = ref<number | null>(props.initial?.bodyWeightKg ?? null)
 
 function submit() {
   if (bodyWeightKg.value === null) return
   emit('submit', { recordedOn: recordedOn.value, bodyWeightKg: bodyWeightKg.value })
-  bodyWeightKg.value = null
+  if (!props.initial) bodyWeightKg.value = null
 }
 </script>
 
 <template>
   <div>
-    <form class="mt-8 flex flex-col gap-4 sm:flex-row sm:items-end" @submit.prevent="submit">
+    <form class="flex flex-col gap-4 sm:flex-row sm:items-end" @submit.prevent="submit">
       <label class="flex flex-col gap-1">
         <span class="text-sm font-medium text-ink/70">Date</span>
         <input
@@ -43,7 +55,17 @@ function submit() {
         :disabled="submitting"
         class="bg-iron px-6 py-2 font-medium text-paper transition-colors hover:bg-iron-dark disabled:opacity-50"
       >
-        Log
+        {{ submitLabel }}
+      </button>
+
+      <button
+        v-if="initial"
+        type="button"
+        :disabled="submitting"
+        class="border border-ink px-6 py-2 font-medium transition-colors hover:bg-chalk disabled:opacity-50"
+        @click="emit('cancel')"
+      >
+        Cancel
       </button>
     </form>
 
