@@ -25,3 +25,7 @@ logs
 
 # ASP.NET Core dev HTTPS cert, exported per-machine by scripts/dev.mjs
 .certs
+
+# Playwright e2e outputs
+test-results
+playwright-report
