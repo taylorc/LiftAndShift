@@ -66,10 +66,11 @@ To disable parallel execution for a specific test project, update its `xunit.run
 
 ## Command Line Usage
 
-To use the .runsettings file when running tests from the command line:
+`dotnet test` runs on Microsoft.Testing.Platform (opted in via `global.json`), which does not accept `--settings .runsettings`. No flag is needed: test assemblies run in parallel by default, and each project's `xunit.runner.json` controls parallelism within the assembly.
 ```bash
-dotnet test --settings .runsettings
+dotnet test
 ```
+To limit how many assemblies run at once, use `dotnet test --max-parallel-test-modules <n>`.
 
 ## Related Documentation
 - [xUnit Parallel Test Execution](https://xunit.net/docs/running-tests-in-parallel)
