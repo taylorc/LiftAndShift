@@ -14,12 +14,10 @@ In this case using `Microsoft.Extensions.DependencyInjection` and extension meth
 
 ## Database Support
 
-This project supports both **SQL Server** and **SQLite**:
+The database is **PostgreSQL** (Npgsql EF Core provider).
 
-- **SQL Server**: When running through .NET Aspire (AspireHost project), a SQL Server container is automatically provisioned and the connection string is provided via Aspire service discovery (using the "DefaultConnection" key).
-- **SQLite**: When running the Web project standalone, it uses the SQLite connection from appsettings.json as a fallback.
-
-The `InfrastructureServiceExtensions.AddInfrastructureServices()` method automatically detects which connection string is available and configures the appropriate database provider.
+- **Through .NET Aspire (AspireHost):** a Postgres container with a persistent data volume is provisioned and the connection string is injected as `ConnectionStrings:liftandshift`.
+- **Web project standalone:** it uses the `liftandshift` connection string in appsettings.json (a local Postgres on `localhost:5432`).
 
 Need help? Check out the larger sample here:
 https://github.com/ardalis/CleanArchitecture/tree/main/sample

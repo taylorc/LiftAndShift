@@ -2,43 +2,41 @@
 
 This project uses .NET Aspire to orchestrate the application and its dependencies.
 
-## SQL Server Container
+## PostgreSQL Container
 
-The Aspire host is configured to run a SQL Server container and automatically provides the connection string to the Web application.
+The Aspire host runs a PostgreSQL container (persistent data volume) and provides the connection string to the Web application.
 
 ### Running the Application
 
 1. Set `LiftAndShift.AspireHost` as the startup project
 2. Run the application (F5 or Ctrl+F5)
-3. The Aspire Dashboard will open, showing all running resources including the SQL Server container
-4. The Web application will automatically connect to the SQL Server container
+3. The Aspire Dashboard will open, showing all running resources including the Postgres container
+4. The Web application will automatically connect to it
 
 ### Connection String
 
-When running through Aspire, the connection string is automatically provided by Aspire and will override the `DefaultConnection` in appsettings.json. The connection is named "cleanarchitecture" and is referenced in the Web project.
+Aspire injects `ConnectionStrings__liftandshift`, overriding the value in appsettings.json.
 
 ### Running Without Aspire
 
-If you run the Web project directly (not through AspireHost), it will fall back to using the SQLite connection string from appsettings.json.
+If you run the Web project directly, it uses the `liftandshift` connection string from appsettings.json, so you need a Postgres reachable at that address, e.g.:
+
+```bash
+podman run -d --name lns-pg -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:17
+```
 
 ### Database Migrations
 
-The existing migrations were created for SQLite but will work with SQL Server as well. If you need to create a new migration:
-
-From the Web project directory:
+From the repo root:
 ```bash
-dotnet ef migrations add MigrationName -c AppDbContext -p ../LiftAndShift.Infrastructure/LiftAndShift.Infrastructure.csproj -s LiftAndShift.Web.csproj -o Data/Migrations
+dotnet ef migrations add MigrationName -c AppDbContext -p src/LiftAndShift.Infrastructure -s src/LiftAndShift.Web -o Data/Migrations
+dotnet ef database update -c AppDbContext -p src/LiftAndShift.Infrastructure -s src/LiftAndShift.Web
 ```
-
-To update the database:
-```bash
-dotnet ef database update -c AppDbContext -p ../LiftAndShift.Infrastructure/LiftAndShift.Infrastructure.csproj -s LiftAndShift.Web.csproj
-```
-
-Note: When running through Aspire, the database will be automatically created in the SQL Server container if it doesn't exist.
 
 ### Container Persistence
 
-The SQL Server container is configured with `ContainerLifetime.Persistent`, which means the data will persist between application runs. To reset the database, you can:
-1. Delete the container through the Aspire dashboard
-2. Use the Docker CLI: `docker rm <container-name>`
+The container uses `ContainerLifetime.Persistent` plus a data volume, so data survives between runs. To reset, remove the container and its volume (`podman rm <name>`, `podman volume rm <volume>`).
+
+### Tests
+
+Functional tests start a throwaway Postgres via Testcontainers (needs Docker/Podman). Set `FUNCTIONALTESTS_POSTGRES` to a connection string to use an existing server instead. Playwright e2e runs create their own database on the server in `E2E_DB_SERVER` (default `localhost:5432`, `postgres`/`postgres`).

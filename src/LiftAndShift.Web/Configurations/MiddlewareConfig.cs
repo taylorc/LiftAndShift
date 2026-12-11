@@ -68,7 +68,7 @@ public static class MiddlewareConfig
       logger.LogInformation("Applying database migrations...");
       var context = services.GetRequiredService<AppDbContext>();
 
-      // Migrate rather than EnsureCreated, even for local SQLite: EnsureCreated only ever builds a
+      // Migrate rather than EnsureCreated, even for local dev: EnsureCreated only ever builds a
       // brand-new database, so an existing dev database silently misses every table added later.
       await context.Database.MigrateAsync();
       logger.LogInformation("Database migrations applied successfully");

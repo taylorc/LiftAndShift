@@ -20,8 +20,16 @@ var papercut = builder.AddContainer("papercut", "jijiechen/papercut", "latest")
     e.UriScheme = "http";
   });
 
+// PostgreSQL with a persistent data volume; the API gets it as ConnectionStrings__liftandshift.
+var postgres = builder.AddPostgres("postgres")
+  .WithDataVolume()
+  .WithLifetime(ContainerLifetime.Persistent);
+var db = postgres.AddDatabase("liftandshift");
+
 // Add the web project with the database connection
 var web = builder.AddProject<Projects.LiftAndShift_Web>("web")
+  .WithReference(db)
+  .WaitFor(db)
   .WithEnvironment("ASPNETCORE_ENVIRONMENT", builder.Environment.EnvironmentName)
   .WithEnvironment("Papercut__Smtp__Url", papercut.GetEndpoint("smtp"))
   .WaitFor(papercut);

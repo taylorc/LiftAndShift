@@ -1,20 +1,27 @@
 using LiftAndShift.Infrastructure.Data;
 using Microsoft.EntityFrameworkCore;
+using Testcontainers.PostgreSql;
 
 namespace LiftAndShift.FunctionalTests;
 
 public class CustomWebApplicationFactory<TProgram> : WebApplicationFactory<TProgram> where TProgram : class
 {
-  // appsettings.Testing.json's own SqliteConnection value is not a valid connection string
-  // (missing "Data Source="), and a ":memory:" database is also per-connection, so seeded
-  // data from CreateHost wouldn't be visible to the app's own request-time connections
-  // anyway. An environment variable reliably overrides appsettings.*.json regardless of
-  // configuration source ordering, so it points every connection at one per-run temp file.
+  // One throwaway Postgres container per test run. An environment variable reliably overrides
+  // appsettings.*.json regardless of configuration source ordering, so it points every connection
+  // (seeding in CreateHost and the app's own request-time ones) at that container. Set
+  // FUNCTIONALTESTS_POSTGRES to a connection string to use an existing server instead.
+  static readonly PostgreSqlContainer? _container;
+
   static CustomWebApplicationFactory()
   {
-    string connectionString =
-      $"Data Source={Path.Combine(Path.GetTempPath(), $"liftandshift-functionaltests-{Guid.NewGuid():N}.sqlite")}";
-    Environment.SetEnvironmentVariable("ConnectionStrings__SqliteConnection", connectionString);
+    string? connectionString = Environment.GetEnvironmentVariable("FUNCTIONALTESTS_POSTGRES");
+    if (string.IsNullOrEmpty(connectionString))
+    {
+      _container = new PostgreSqlBuilder("postgres:17").Build();
+      _container.StartAsync().GetAwaiter().GetResult();
+      connectionString = _container.GetConnectionString();
+    }
+    Environment.SetEnvironmentVariable("ConnectionStrings__liftandshift", connectionString);
   }
 
   /// <summary>
