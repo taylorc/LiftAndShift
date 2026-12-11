@@ -1,12 +1,12 @@
-import { tmpdir } from 'node:os'
-import path from 'node:path'
 import { defineConfig, devices } from '@playwright/test'
 import { API_URL, WEB_URL } from './e2e/servers'
 
 // The e2e run gets its own API and Nuxt dev server (see e2e/servers.ts) and its own throwaway
-// SQLite file, so it never touches anyone's real database.sqlite. Plain HTTP throughout means Node
+// Postgres database, so it never touches anyone's real data. Plain HTTP throughout means Node
 // doesn't need to trust the ASP.NET Core dev cert.
-const E2E_DATABASE = path.join(tmpdir(), `liftandshift-e2e-${Date.now()}.sqlite`)
+// Needs a reachable Postgres server; override with E2E_DB_SERVER (e.g. a podman-run container).
+const E2E_SERVER = process.env.E2E_DB_SERVER ?? 'Host=localhost;Port=5432;Username=postgres;Password=postgres'
+const E2E_DATABASE = `liftandshift_e2e_${Date.now()}`
 
 export default defineConfig({
   testDir: './e2e',
@@ -31,7 +31,7 @@ export default defineConfig({
       env: {
         ASPNETCORE_ENVIRONMENT: 'Development',
         ASPNETCORE_URLS: API_URL,
-        ConnectionStrings__SqliteConnection: `Data Source=${E2E_DATABASE}`,
+        ConnectionStrings__liftandshift: `${E2E_SERVER};Database=${E2E_DATABASE}`,
         Cors__AllowedOrigins__0: WEB_URL
       }
     },
