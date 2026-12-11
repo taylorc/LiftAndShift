@@ -1,8 +1,11 @@
 ﻿using System.Net.Sockets;
 
 #pragma warning disable ASPIREJAVASCRIPT001 // Aspire.Hosting.JavaScript is evaluation-only for now
+#pragma warning disable ASPIRECOMPUTE003 // Container registry APIs are evaluation-only for now
 
 var builder = DistributedApplication.CreateBuilder(args);
+
+builder.AddContainerRegistry("private", "registry.taylor.lan", "myapp");
 
 // Papercut SMTP container for email testing
 var papercut = builder.AddContainer("papercut", "jijiechen/papercut", "latest")
