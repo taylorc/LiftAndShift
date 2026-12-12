@@ -10,14 +10,24 @@ public class ListWorkoutSessionsQueryService(AppDbContext db) : IListWorkoutSess
   {
     var query = db.WorkoutSessions.Where(session => session.FamilyMemberId == familyMemberId);
 
-    var items = await query
+    var sessions = await query
       .OrderByDescending(session => session.PerformedOn)
       .ThenByDescending(session => session.Id)
       .Skip((page - 1) * perPage)
       .Take(perPage)
-      .Select(session => new WorkoutSessionSummaryDto(session.Id, session.FamilyMemberId, session.Workout, session.TrainingPhase, session.PerformedOn))
+      .Include(session => session.LoggedSets)
       .AsNoTracking()
       .ToListAsync();
+
+    var items = sessions
+      .Select(session => new WorkoutSessionSummaryDto(
+        session.Id,
+        session.FamilyMemberId,
+        session.Workout,
+        session.TrainingPhase,
+        session.PerformedOn,
+        session.LoggedSets.OrderBy(set => set.Lift.Value).ThenBy(set => set.SetNumber).Select(LoggedSetDto.FromEntity).ToList()))
+      .ToList();
 
     int totalCount = await query.CountAsync();
     int totalPages = (int)Math.Ceiling(totalCount / (double)perPage);

@@ -75,3 +75,28 @@ export interface BodyMetric {
   recordedOn: string
   bodyWeightKg: number
 }
+
+export interface LoggedSet {
+  id: number
+  lift: LiftName
+  weightKg: number
+  setNumber: number
+  repsAchieved: number
+}
+
+export interface WorkoutSessionSummary {
+  id: number
+  familyMemberId: number
+  workout: WorkoutName
+  trainingPhase: number
+  performedOn: string
+  loggedSets: LoggedSet[]
+}
+
+export interface PagedResult<T> {
+  items: T[]
+  page: number
+  perPage: number
+  totalCount: number
+  totalPages: number
+}
