@@ -1,0 +1,6 @@
+node_modules
+.nuxt
+.output
+e2e
+playwright-report
+test-results
