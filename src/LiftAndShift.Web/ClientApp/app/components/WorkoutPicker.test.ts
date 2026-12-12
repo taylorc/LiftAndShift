@@ -24,4 +24,12 @@ describe('WorkoutPicker', () => {
 
     expect(wrapper.emitted('choose')).toEqual([['B']])
   })
+
+  it('marks the suggested workout as up next', async () => {
+    const wrapper = await mountSuspended(WorkoutPicker, { props: { workoutLifts, suggested: 'B' } })
+
+    const buttons = wrapper.findAll('button')
+    expect(buttons[0]!.text()).not.toContain('UP NEXT')
+    expect(buttons[1]!.text()).toContain('UP NEXT')
+  })
 })

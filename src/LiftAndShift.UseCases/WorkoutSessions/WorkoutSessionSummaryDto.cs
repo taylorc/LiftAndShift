@@ -9,4 +9,5 @@ public record WorkoutSessionSummaryDto(
   FamilyMemberId FamilyMemberId,
   Workout Workout,
   TrainingPhase TrainingPhase,
-  DateOnly PerformedOn);
+  DateOnly PerformedOn,
+  IReadOnlyList<LoggedSetDto> LoggedSets);
