@@ -16,7 +16,7 @@ public class List(IMediator mediator) : Endpoint<ListWorkoutSessionsRequest, Wor
     Summary(s =>
     {
       s.Summary = "List a family member's logged Workout Sessions";
-      s.Description = "Retrieves a paginated list of the family member's Workout Sessions, most-recent-first. Supports GitHub-style pagination with 1-based page indexing and configurable page size.";
+      s.Description = "Retrieves a paginated list of the family member's Workout Sessions, most-recent-first, each with its logged sets. Supports GitHub-style pagination with 1-based page indexing and configurable page size.";
       s.ExampleRequest = new ListWorkoutSessionsRequest { FamilyMemberId = 1, Page = 1, PerPage = 10 };
 
       s.Params["page"] = "1-based page index (default 1)";
@@ -116,7 +116,13 @@ public sealed class ListWorkoutSessionsMapper
   public override WorkoutSessionListResponse FromEntity(UseCases.PagedResult<WorkoutSessionSummaryDto> e)
   {
     var items = e.Items
-      .Select(s => new WorkoutSessionSummaryRecord(s.Id.Value, s.FamilyMemberId.Value, s.Workout.Name, s.TrainingPhase.Value, s.PerformedOn))
+      .Select(s => new WorkoutSessionSummaryRecord(
+        s.Id.Value,
+        s.FamilyMemberId.Value,
+        s.Workout.Name,
+        s.TrainingPhase.Value,
+        s.PerformedOn,
+        s.LoggedSets.Select(l => new LoggedSetRecord(l.Id.Value, l.Lift.Name, l.WeightKg.Value, l.SetNumber, l.RepsAchieved)).ToList()))
       .ToList();
 
     return new WorkoutSessionListResponse(items, e.Page, e.PerPage, e.TotalCount, e.TotalPages);

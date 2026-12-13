@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import type {
   Lift,
+  PagedResult,
   Programme,
   WorkoutName,
   WorkoutSession,
   WorkoutSessionInput,
+  WorkoutSessionSummary,
   WorkWeightsByLift
 } from '~/types'
 
@@ -20,6 +22,13 @@ const { data: programme } = await useAsyncData('programme-for-log', () =>
   api<Programme>(`/FamilyMembers/${identity.familyMemberId}/Programme`)
 )
 const { data: lifts } = await useAsyncData('lifts-for-log', () => api<Lift[]>('/Lifts'))
+
+const { data: latestSession } = await useAsyncData('latest-session', () =>
+  api<PagedResult<WorkoutSessionSummary>>(`/FamilyMembers/${identity.familyMemberId}/WorkoutSessions`, {
+    query: { page: 1, per_page: 1 }
+  })
+)
+const suggestedWorkout = computed(() => nextWorkout(latestSession.value?.items[0]?.workout))
 
 const workout = ref<WorkoutName | null>(null)
 const workWeights = ref<WorkWeightsByLift>({})
@@ -79,6 +88,7 @@ async function submitSession(payload: WorkoutSessionInput) {
       <WorkoutPicker
         v-if="!workout"
         :workout-lifts="programme.workoutLifts"
+        :suggested="suggestedWorkout"
         @choose="chooseWorkout"
       />
 

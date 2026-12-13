@@ -197,4 +197,19 @@ public class WorkoutSessionApiEndpointsTests(CustomWebApplicationFactory<Program
 
     list.Items.Select(s => s.PerformedOn).ShouldBe([latest, middle, earliest]);
   }
+
+  [Fact]
+  public async Task ListingSessionsIncludesEachSessionsLoggedSets()
+  {
+    int familyMemberId = await CreateFamilyMemberAsync("Opal", "7777");
+    await RampWorkoutALiftsAsync(familyMemberId);
+    await LogWorkoutSessionAsync(familyMemberId, "A", TestPerformedOn, await WorkoutALiftsAsync(familyMemberId));
+
+    var list = await _client.GetAndDeserializeAsync<WorkoutSessionListResponse>(ListWorkoutSessionsRequest.BuildRoute(familyMemberId));
+
+    var session = list.Items.ShouldHaveSingleItem();
+    session.LoggedSets.Count.ShouldBe(7);
+    session.LoggedSets.Select(s => s.Lift).Distinct().ShouldBe(["Squat", "Press", "Deadlift"], ignoreOrder: true);
+    session.LoggedSets.ShouldAllBe(s => s.RepsAchieved == 5);
+  }
 }

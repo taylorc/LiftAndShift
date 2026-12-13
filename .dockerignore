@@ -1,0 +1,10 @@
+**/bin
+**/obj
+**/node_modules
+**/.nuxt
+**/.output
+**/playwright-report
+**/test-results
+TestResults
+.git
+tests
