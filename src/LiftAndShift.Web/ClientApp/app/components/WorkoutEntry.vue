@@ -10,7 +10,7 @@ const props = defineProps<{
   submitError: string | null
 }>()
 
-const emit = defineEmits<{ change: []; submit: [payload: WorkoutSessionInput] }>()
+const emit = defineEmits<{ change: []; cancel: []; submit: [payload: WorkoutSessionInput] }>()
 
 const unrampedLifts = computed(() =>
   props.liftsInWorkout.filter((lift) => props.workWeights[lift.name] == null)
@@ -54,6 +54,7 @@ const readyToLog = computed(
       :submitting="submitting"
       :submit-error="submitError"
       @submit="emit('submit', $event)"
+      @cancel="emit('cancel')"
     />
   </div>
 </template>

@@ -8,4 +8,5 @@ public record LogWorkoutSessionCommand(
   FamilyMemberId FamilyMemberId,
   Workout Workout,
   DateOnly PerformedOn,
-  IReadOnlyList<LoggedLiftInput> LoggedLifts) : ICommand<Result<WorkoutSessionDto>>;
+  IReadOnlyList<LoggedLiftInput> LoggedLifts,
+  string? Notes = null) : ICommand<Result<WorkoutSessionDto>>;

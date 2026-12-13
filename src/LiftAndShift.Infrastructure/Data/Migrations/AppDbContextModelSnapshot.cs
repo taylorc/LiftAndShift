@@ -155,6 +155,10 @@ namespace LiftAndShift.Infrastructure.Data.Migrations
                     b.Property<int>("FamilyMemberId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Notes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
                     b.Property<DateOnly>("PerformedOn")
                         .HasColumnType("date");
 

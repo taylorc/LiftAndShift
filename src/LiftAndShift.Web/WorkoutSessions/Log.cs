@@ -71,7 +71,8 @@ public class Log(IMediator mediator)
         FamilyMemberId.From(request.FamilyMemberId),
         Workout.FromName(request.Workout!, ignoreCase: true),
         request.PerformedOn,
-        loggedLifts),
+        loggedLifts,
+        request.Notes),
       ct);
 
     return result.ToCreatedOrNotFoundResult(
@@ -95,6 +96,8 @@ public class LogWorkoutSessionRequest
 
   [Required]
   public List<LoggedLiftRequestItem> LoggedLifts { get; set; } = [];
+
+  public string? Notes { get; set; }
 }
 
 public class LoggedLiftRequestItem
@@ -119,6 +122,9 @@ public class LogWorkoutSessionValidator : Validator<LogWorkoutSessionRequest>
     RuleFor(x => x.Workout)
       .NotEmpty()
       .MustBeAKnownWorkout();
+
+    RuleFor(x => x.Notes)
+      .MaximumLength(WorkoutSession.MaxNotesLength);
 
     RuleFor(x => x.LoggedLifts)
       .NotEmpty()

@@ -26,7 +26,8 @@ public class ListWorkoutSessionsQueryService(AppDbContext db) : IListWorkoutSess
         session.Workout,
         session.TrainingPhase,
         session.PerformedOn,
-        session.LoggedSets.OrderBy(set => set.Lift.Value).ThenBy(set => set.SetNumber).Select(LoggedSetDto.FromEntity).ToList()))
+        session.LoggedSets.OrderBy(set => set.Lift.Value).ThenBy(set => set.SetNumber).Select(LoggedSetDto.FromEntity).ToList(),
+        session.Notes))
       .ToList();
 
     int totalCount = await query.CountAsync();

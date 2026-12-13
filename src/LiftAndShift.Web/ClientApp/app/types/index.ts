@@ -60,6 +60,7 @@ export interface LoggedLiftInput {
 // What the Workout form collects; the page adds which Workout it was before POSTing.
 export interface WorkoutSessionInput {
   performedOn: string
+  notes?: string
   loggedLifts: LoggedLiftInput[]
 }
 
@@ -91,6 +92,7 @@ export interface WorkoutSessionSummary {
   trainingPhase: number
   performedOn: string
   loggedSets: LoggedSet[]
+  notes?: string | null
 }
 
 export interface PagedResult<T> {

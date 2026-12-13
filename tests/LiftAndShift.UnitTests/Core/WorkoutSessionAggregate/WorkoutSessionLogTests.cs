@@ -26,6 +26,24 @@ public class WorkoutSessionLogTests
     session.LoggedSets.Count.ShouldBe(7);
   }
 
+  [Theory]
+  [InlineData("  Felt strong  ", "Felt strong")]
+  [InlineData("   ", null)]
+  [InlineData(null, null)]
+  public void StoresTrimmedNotesOrNullWhenBlank(string? notes, string? expected)
+  {
+    var session = WorkoutSession.Log(
+      _testFamilyMemberId, Workout.A, TrainingPhase.From(1), _testPerformedOn,
+      [
+        Input(Lift.Squat, 30, 5, 5, 5),
+        Input(Lift.Press, 25, 5, 5, 5),
+        Input(Lift.Deadlift, 90, 5)
+      ],
+      notes);
+
+    session.Notes.ShouldBe(expected);
+  }
+
   [Fact]
   public void LogsWorkoutBWithPhaseDependentThirdLift()
   {

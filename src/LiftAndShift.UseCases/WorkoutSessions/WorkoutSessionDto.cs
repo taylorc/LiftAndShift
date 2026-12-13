@@ -11,4 +11,5 @@ public record WorkoutSessionDto(
   TrainingPhase TrainingPhase,
   DateOnly PerformedOn,
   IReadOnlyList<LoggedSetDto> LoggedSets,
-  IReadOnlyList<LiftOutcomeDto> LiftOutcomes);
+  IReadOnlyList<LiftOutcomeDto> LiftOutcomes,
+  string? Notes = null);
