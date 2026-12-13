@@ -23,6 +23,7 @@ public class GetWorkoutSessionHandler(IReadRepository<WorkoutSession> _repositor
       entity.LoggedSets
         .Select(LoggedSetDto.FromEntity)
         .ToList(),
-      []);
+      [],
+      entity.Notes);
   }
 }

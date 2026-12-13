@@ -59,6 +59,11 @@ function changeWorkout() {
   result.value = null
 }
 
+function cancelWorkout() {
+  submitError.value = null
+  changeWorkout()
+}
+
 async function submitSession(payload: WorkoutSessionInput) {
   if (!workout.value) return
   submitError.value = null
@@ -101,6 +106,7 @@ async function submitSession(payload: WorkoutSessionInput) {
         :submitting="submitting"
         :submit-error="submitError"
         @change="changeWorkout"
+        @cancel="cancelWorkout"
         @submit="submitSession"
       />
 

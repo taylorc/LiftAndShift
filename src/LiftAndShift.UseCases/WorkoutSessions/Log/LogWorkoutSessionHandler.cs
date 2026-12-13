@@ -46,7 +46,7 @@ public class LogWorkoutSessionHandler(
     try
     {
       session = WorkoutSession.Log(
-        command.FamilyMemberId, command.Workout, programme.TrainingPhase, command.PerformedOn, command.LoggedLifts);
+        command.FamilyMemberId, command.Workout, programme.TrainingPhase, command.PerformedOn, command.LoggedLifts, command.Notes);
     }
     catch (ArgumentException ex)
     {
@@ -98,5 +98,6 @@ public class LogWorkoutSessionHandler(
       session.LoggedSets
         .Select(LoggedSetDto.FromEntity)
         .ToList(),
-      liftOutcomes);
+      liftOutcomes,
+      session.Notes);
 }

@@ -27,6 +27,9 @@ public class WorkoutSessionConfiguration : IEntityTypeConfiguration<WorkoutSessi
     builder.Property(entity => entity.PerformedOn)
       .IsRequired();
 
+    builder.Property(entity => entity.Notes)
+      .HasMaxLength(WorkoutSession.MaxNotesLength);
+
     builder.Navigation(entity => entity.LoggedSets)
       .UsePropertyAccessMode(PropertyAccessMode.Field);
 

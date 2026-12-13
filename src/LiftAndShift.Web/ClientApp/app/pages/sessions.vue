@@ -66,6 +66,7 @@ async function loadMore() {
               <span class="text-ink/50">· {{ lift.repsPerSet.join(' / ') }}</span>
             </li>
           </ul>
+          <p v-if="session.notes" class="mt-2 whitespace-pre-line text-sm italic text-ink/70">{{ session.notes }}</p>
         </div>
         <span class="text-sm tracking-widest text-ink/50">PHASE {{ session.trainingPhase }}</span>
       </li>

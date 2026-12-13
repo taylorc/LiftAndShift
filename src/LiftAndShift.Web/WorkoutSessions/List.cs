@@ -122,7 +122,8 @@ public sealed class ListWorkoutSessionsMapper
         s.Workout.Name,
         s.TrainingPhase.Value,
         s.PerformedOn,
-        s.LoggedSets.Select(l => new LoggedSetRecord(l.Id.Value, l.Lift.Name, l.WeightKg.Value, l.SetNumber, l.RepsAchieved)).ToList()))
+        s.LoggedSets.Select(l => new LoggedSetRecord(l.Id.Value, l.Lift.Name, l.WeightKg.Value, l.SetNumber, l.RepsAchieved)).ToList(),
+        s.Notes))
       .ToList();
 
     return new WorkoutSessionListResponse(items, e.Page, e.PerPage, e.TotalCount, e.TotalPages);

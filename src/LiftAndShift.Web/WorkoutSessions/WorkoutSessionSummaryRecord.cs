@@ -6,4 +6,5 @@ public record WorkoutSessionSummaryRecord(
   string Workout,
   int TrainingPhase,
   DateOnly PerformedOn,
-  IReadOnlyList<LoggedSetRecord> LoggedSets);
+  IReadOnlyList<LoggedSetRecord> LoggedSets,
+  string? Notes = null);

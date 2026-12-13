@@ -14,20 +14,24 @@ public class WorkoutSession : EntityBase<WorkoutSession, WorkoutSessionId>, IAgg
   /// </summary>
   public const int RequiredRepsPerSet = 5;
 
+  public const int MaxNotesLength = 2000;
+
   private readonly List<LoggedSet> _loggedSets = [];
 
   public FamilyMemberId FamilyMemberId { get; private set; }
   public Workout Workout { get; private set; } = null!;
   public TrainingPhase TrainingPhase { get; private set; }
   public DateOnly PerformedOn { get; private set; }
+  public string? Notes { get; private set; }
   public IReadOnlyCollection<LoggedSet> LoggedSets => _loggedSets.AsReadOnly();
 
-  private WorkoutSession(FamilyMemberId familyMemberId, Workout workout, TrainingPhase trainingPhase, DateOnly performedOn)
+  private WorkoutSession(FamilyMemberId familyMemberId, Workout workout, TrainingPhase trainingPhase, DateOnly performedOn, string? notes)
   {
     FamilyMemberId = familyMemberId;
     Workout = workout;
     TrainingPhase = trainingPhase;
     PerformedOn = performedOn;
+    Notes = notes;
   }
 
   public static WorkoutSession Log(
@@ -35,7 +39,8 @@ public class WorkoutSession : EntityBase<WorkoutSession, WorkoutSessionId>, IAgg
     Workout workout,
     TrainingPhase trainingPhase,
     DateOnly performedOn,
-    IReadOnlyList<LoggedLiftInput> loggedLifts)
+    IReadOnlyList<LoggedLiftInput> loggedLifts,
+    string? notes = null)
   {
     var expectedLifts = WorkoutLifts.For(workout, trainingPhase);
     var loggedLiftNames = loggedLifts.Select(l => l.Lift).ToList();
@@ -49,7 +54,8 @@ public class WorkoutSession : EntityBase<WorkoutSession, WorkoutSessionId>, IAgg
         nameof(loggedLifts));
     }
 
-    var session = new WorkoutSession(familyMemberId, workout, trainingPhase, performedOn);
+    var session = new WorkoutSession(
+      familyMemberId, workout, trainingPhase, performedOn, string.IsNullOrWhiteSpace(notes) ? null : notes.Trim());
 
     foreach (var input in loggedLifts)
     {
