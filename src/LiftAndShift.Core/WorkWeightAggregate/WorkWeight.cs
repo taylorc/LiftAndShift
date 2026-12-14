@@ -46,24 +46,15 @@ public class WorkWeight(FamilyMemberId familyMemberId, Lift lift, WeightKg weigh
   }
 
   /// <summary>
-  /// The fixed four-set warm-up ladder leading up to (but not including) this Work Weight, at 5/5/3/2
-  /// reps respectively: the lift's opening weight, then 40%, 60%, and 80% of Work Weight, each rounded
-  /// down to the nearest whole kg and never below the lift's opening weight.
+  /// The Warm-up ladder leading up to (but not including) this Work Weight. See <see cref="WarmUpCalculator"/>.
+  /// <paramref name="extraSteps"/> (0-2) adds intermediate sets beyond the default cap of four.
   /// </summary>
-  public IReadOnlyList<WarmUpSet> CalculateWarmUpSets() =>
-  [
-    new WarmUpSet(WeightKg.From(Lift.OpeningWeightKg), 5),
-    WarmUpSetAtPercentage(0.4m, 5),
-    WarmUpSetAtPercentage(0.6m, 3),
-    WarmUpSetAtPercentage(0.8m, 2)
-  ];
-
-  private WarmUpSet WarmUpSetAtPercentage(decimal percentage, int reps) =>
-    new(PercentageOfWorkWeight(percentage), reps);
+  public IReadOnlyList<WarmUpSet> CalculateWarmUpSets(int extraSteps = 0) =>
+    WarmUpCalculator.BuildLadder(Lift, WeightKg, extraSteps);
 
   /// <summary>
   /// The given fraction of the current Work Weight, rounded down to the nearest whole kg and never
-  /// below the lift's opening weight - the rounding rule both deload and the warm-up ladder share.
+  /// below the lift's opening weight - the deload rounding rule.
   /// </summary>
   private WeightKg PercentageOfWorkWeight(decimal percentage) =>
     WeightKg.From(Math.Max(Lift.OpeningWeightKg, Math.Floor(WeightKg.Value * percentage)));
