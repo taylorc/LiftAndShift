@@ -9,7 +9,8 @@ const lift = (id: number, name: string, workSetCount = 3): Lift => ({
   name,
   openingWeightKg: 20,
   incrementKg: 5,
-  workSetCount
+  workSetCount,
+  usesPlates: true
 })
 
 const props = {

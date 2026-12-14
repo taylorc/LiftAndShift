@@ -23,5 +23,8 @@ public class LiftsApiEndpointsTests(CustomWebApplicationFactory<Program> factory
     squat.OpeningWeightKg.ShouldBe(20);
     squat.IncrementKg.ShouldBe(5);
     squat.WorkSetCount.ShouldBe(3);
+    squat.UsesPlates.ShouldBeTrue();
+
+    lifts.Single(l => l.Name == "LatPulldown").UsesPlates.ShouldBeFalse();
   }
 }

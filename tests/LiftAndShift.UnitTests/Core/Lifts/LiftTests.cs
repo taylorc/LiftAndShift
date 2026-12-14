@@ -52,6 +52,22 @@ public class LiftTests
   }
 
   [Theory]
+  [InlineData("Squat", 25, 2, true)]
+  [InlineData("BenchPress", 15, 2, true)]
+  [InlineData("Press", 10, 2, true)]
+  [InlineData("Deadlift", 30, 1, true)]
+  [InlineData("Row", 15, 2, true)]
+  [InlineData("LatPulldown", 15, 2, false)]
+  public void HasExpectedWarmUpParameters(string liftName, decimal expectedJumpKg, int expectedStartSets, bool expectedUsesPlates)
+  {
+    var lift = Lift.FromName(liftName);
+
+    lift.WarmUpJumpKg.ShouldBe(expectedJumpKg);
+    lift.WarmUpStartSets.ShouldBe(expectedStartSets);
+    lift.UsesPlates.ShouldBe(expectedUsesPlates);
+  }
+
+  [Theory]
   [InlineData("Squat", 5)]
   [InlineData("Press", 2.5)]
   [InlineData("BenchPress", 2.5)]

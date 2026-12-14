@@ -21,6 +21,8 @@ export interface Lift {
   openingWeightKg: number
   incrementKg: number
   workSetCount: number
+  /** False for stack machines (Lat Pulldown): no bar or plates to load. */
+  usesPlates: boolean
 }
 
 export interface Programme {
@@ -38,6 +40,9 @@ export interface WorkWeight {
 export interface WarmUpSet {
   weightKg: number
   reps: number
+  sets: number
+  /** Plates in kg to load on each side, heaviest first. Empty for the bare bar or a stack machine. */
+  platesPerSide: number[]
 }
 
 export interface LiftOutcome {

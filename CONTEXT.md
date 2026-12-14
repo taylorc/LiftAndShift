@@ -22,7 +22,15 @@ _Avoid_: Phase (bare, ambiguous with Programme Session sequencing), level
 
 **Ramp**:
 A one-time procedure, performed only the first time a Family Member ever does a given lift, to discover their initial Work Weight. Starts at a fixed opening weight, adds weight in configurable increments across sets of 5 reps until the lifter judges the bar has slowed, then transitions straight into that lift's work sets. Never recurs for that lift afterward.
-_Avoid_: Warm-up (the Ramp is a distinct, one-time concept; the ordinary warm-up calculation that precedes every other session's work sets is a separate, unrelated calculation)
+_Avoid_: Warm-up (the Ramp is a distinct, one-time concept; the **Warm-up** ladder that precedes every later session's work sets is a separate, unrelated calculation)
+
+**Warm-up**:
+The sets a Family Member does before a lift's work sets in every session after its Ramp. Always derived from the current Work Weight and never stored, logged or counted as work.
+_Avoid_: Ramp (a one-time procedure that discovers the Work Weight), warm-up sets (bare, when you mean the whole ladder)
+
+**Warm-up ladder**:
+The ordered Warm-up sets for one lift, leading up to but not including the Work Weight: a start set (the empty bar, or 70kg for Deadlift), then a few evenly spaced intermediate sets up to about 90% of the Work Weight, with falling reps as the load rises. Each set includes the plates to load per side. A Family Member can add up to two extra steps for Squat and Deadlift on a single view; extra steps are never saved.
+_Avoid_: Warm-up percentages (the ladder is jump-based, not a fixed percentage of the Work Weight)
 
 **Work Weight**:
 The load a Family Member lifts for a given lift's work sets in a session. Established once by that lift's Ramp, then adjusted session-to-session by the existing progression/deload rules. A Workout Session can only be logged at each lift's current Work Weight — progression and deload trust the logged weight, so a session at any other weight is rejected rather than recorded.

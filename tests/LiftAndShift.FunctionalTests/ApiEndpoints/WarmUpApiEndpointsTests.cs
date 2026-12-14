@@ -60,11 +60,48 @@ public class WarmUpApiEndpointsTests(CustomWebApplicationFactory<Program> factor
 
     var warmUpSets = await _client.GetAndDeserializeAsync<List<WarmUpSetRecord>>(GetWarmUpSetsRequest.BuildRoute(familyMemberId, "Squat"));
 
-    warmUpSets.Count.ShouldBe(4);
-    warmUpSets[0].ShouldBe(new WarmUpSetRecord(20, 5)); // opening weight
-    warmUpSets[1].ShouldBe(new WarmUpSetRecord(20, 5)); // floor(30 * 0.4) = 12, floored up to 20
-    warmUpSets[2].ShouldBe(new WarmUpSetRecord(20, 3)); // floor(30 * 0.6) = 18, floored up to 20
-    warmUpSets[3].ShouldBe(new WarmUpSetRecord(24, 2)); // floor(30 * 0.8) = 24
+    // top target 0.9 * 30 = 27, rounded to 25: the empty bar for 2 x 5, then one step
+    warmUpSets.Select(s => (s.WeightKg, s.Reps, s.Sets)).ShouldBe([(20m, 5, 2), (25m, 5, 1)]);
+    warmUpSets[0].PlatesPerSide.ShouldBeEmpty();
+    warmUpSets[1].PlatesPerSide.ShouldBe([2.5m]);
+  }
+
+  [Fact]
+  public async Task ExtraStepsAddIntermediateSets()
+  {
+    int familyMemberId = await CreateFamilyMemberAsync("Viktor", "4444");
+    await RampAsync(familyMemberId, "Squat", finalSetNumber: 20); // 20 + 19 * 5 = 115kg
+
+    var defaultSets = await _client.GetAndDeserializeAsync<List<WarmUpSetRecord>>(GetWarmUpSetsRequest.BuildRoute(familyMemberId, "Squat"));
+    var extraSets = await _client.GetAndDeserializeAsync<List<WarmUpSetRecord>>(GetWarmUpSetsRequest.BuildRoute(familyMemberId, "Squat") + "?extraSteps=2");
+
+    defaultSets.Count.ShouldBe(5); // start + 4
+    extraSets.Count.ShouldBe(7); // start + 6
+  }
+
+  [Theory]
+  [InlineData(-1)]
+  [InlineData(3)]
+  public async Task ReturnsBadRequestGivenExtraStepsOutOfRange(int extraSteps)
+  {
+    int familyMemberId = await CreateFamilyMemberAsync("Wen", "5555");
+    await RampAsync(familyMemberId, "Squat");
+
+    var response = await _client.GetAsync(GetWarmUpSetsRequest.BuildRoute(familyMemberId, "Squat") + $"?extraSteps={extraSteps}", TestContext.Current.CancellationToken);
+
+    response.StatusCode.ShouldBe(System.Net.HttpStatusCode.BadRequest);
+  }
+
+  [Fact]
+  public async Task LatPulldownLadderHasNoPlates()
+  {
+    int familyMemberId = await CreateFamilyMemberAsync("Xena", "6666");
+    await RampAsync(familyMemberId, "LatPulldown", finalSetNumber: 9); // 20 + 8 * 5 = 60kg
+
+    var warmUpSets = await _client.GetAndDeserializeAsync<List<WarmUpSetRecord>>(GetWarmUpSetsRequest.BuildRoute(familyMemberId, "LatPulldown"));
+
+    warmUpSets.Select(s => s.WeightKg).ShouldBe([20m, 30m, 45m, 55m]);
+    warmUpSets.ShouldAllBe(s => s.PlatesPerSide.Count == 0);
   }
 
   [Fact]
@@ -90,11 +127,11 @@ public class WarmUpApiEndpointsTests(CustomWebApplicationFactory<Program> factor
     await RampAsync(familyMemberId, "Deadlift");
 
     var beforeWarmUpSets = await _client.GetAndDeserializeAsync<List<WarmUpSetRecord>>(GetWarmUpSetsRequest.BuildRoute(familyMemberId, "Squat"));
-    beforeWarmUpSets[3].WeightKg.ShouldBe(24); // floor(30 * 0.8)
+    beforeWarmUpSets[^1].WeightKg.ShouldBe(25); // 0.9 * 30 = 27 -> 25
 
     await LogSuccessfulWorkoutASessionAsync(familyMemberId); // Squat progresses from 30kg to 35kg
 
     var afterWarmUpSets = await _client.GetAndDeserializeAsync<List<WarmUpSetRecord>>(GetWarmUpSetsRequest.BuildRoute(familyMemberId, "Squat"));
-    afterWarmUpSets[3].WeightKg.ShouldBe(28); // floor(35 * 0.8)
+    afterWarmUpSets[^1].WeightKg.ShouldBe(30); // 0.9 * 35 = 31.5 -> 30
   }
 }

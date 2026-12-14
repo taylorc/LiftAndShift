@@ -9,7 +9,8 @@ const lift = (id: number, name: string, workSetCount = 3): Lift => ({
   name,
   openingWeightKg: 20,
   incrementKg: 5,
-  workSetCount
+  workSetCount,
+  usesPlates: true
 })
 
 const liftsInWorkout = [lift(1, 'Squat'), lift(2, 'Press'), lift(4, 'Deadlift', 1)]
