@@ -24,8 +24,8 @@ const squatSets: WarmUpSet[] = [
   { weightKg: 125, reps: 1, sets: 1, platesPerSide: [25, 25, 2.5] }
 ]
 
-const mountPanel = (l: Lift) =>
-  mountSuspended(WarmUpPanel, { props: { lift: l, workWeightKg: 140 } })
+const mountPanel = (l: Lift, extra: Record<string, unknown> = {}) =>
+  mountSuspended(WarmUpPanel, { props: { lift: l, workWeightKg: 140, ...extra } })
 
 describe('WarmUpPanel', () => {
   beforeEach(() => {
@@ -55,6 +55,45 @@ describe('WarmUpPanel', () => {
 
     expect(wrapper.text()).not.toContain('side')
     expect(wrapper.text()).not.toContain('empty bar')
+  })
+
+  it('hides the Work sets row when told the work weight is shown elsewhere', async () => {
+    const wrapper = await mountPanel(lift('Squat'), { showWorkSets: false })
+    await flushPromises()
+
+    expect(wrapper.text()).not.toContain('Work sets')
+    expect(wrapper.text()).toContain('125kg')
+  })
+
+  it('shows every set on one line each, plates included, in compact mode', async () => {
+    const wrapper = await mountPanel(lift('Squat'), { compact: true, showWorkSets: false })
+    await flushPromises()
+
+    // Vue drops the whitespace between elements, so compare each row's cells rather than its text.
+    const rows = wrapper
+      .findAll('li')
+      .map((li) => Array.from(li.element.children).map((c) => c.textContent?.replace(/\s+/g, ' ').trim()))
+    expect(rows).toEqual([
+      ['Set 1', 'empty bar', '20kg × 5 × 2'],
+      ['Set 2', '10 + 2.5 / side', '45kg × 5'],
+      ['Set 3', '25 + 25 + 2.5 / side', '125kg × 1']
+    ])
+  })
+
+  it('says so when there is nothing to warm up to', async () => {
+    apiMock.mockResolvedValue([])
+    const wrapper = await mountPanel(lift('Squat'), { workWeightKg: 20 })
+    await flushPromises()
+
+    expect(wrapper.text()).toContain('No warm-up sets for this weight')
+  })
+
+  it('shows a message instead of throwing when the ladder cannot be loaded', async () => {
+    apiMock.mockRejectedValue(new Error('network'))
+    const wrapper = await mountPanel(lift('Squat'))
+    await flushPromises()
+
+    expect(wrapper.text()).toContain("Couldn't load the warm-up")
   })
 
   it('adds up to two extra steps on Squat, then hides the control', async () => {

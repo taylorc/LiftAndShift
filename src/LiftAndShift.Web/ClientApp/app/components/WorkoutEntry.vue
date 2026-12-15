@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import type { Lift, WorkoutName, WorkoutSessionInput, WorkWeightsByLift } from '~/types'
+import type { Lift, LiftName, WorkoutName, WorkoutSessionInput, WorkWeightsByLift } from '~/types'
 
 const props = defineProps<{
   workout: WorkoutName
   liftsInWorkout: Lift[]
   workWeights: WorkWeightsByLift
+  platesByLift?: Record<LiftName, number[]>
   loadingWorkWeights: boolean
   submitting: boolean
   submitError: string | null
@@ -51,6 +52,7 @@ const readyToLog = computed(
       v-else-if="readyToLog"
       :lifts-in-workout="liftsInWorkout"
       :work-weights="workWeights"
+      :plates-by-lift="platesByLift"
       :submitting="submitting"
       :submit-error="submitError"
       @submit="emit('submit', $event)"

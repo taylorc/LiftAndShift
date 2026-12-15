@@ -33,7 +33,7 @@ The ordered Warm-up sets for one lift, leading up to but not including the Work 
 _Avoid_: Warm-up percentages (the ladder is jump-based, not a fixed percentage of the Work Weight)
 
 **Work Weight**:
-The load a Family Member lifts for a given lift's work sets in a session. Established once by that lift's Ramp, then adjusted session-to-session by the existing progression/deload rules. A Workout Session can only be logged at each lift's current Work Weight — progression and deload trust the logged weight, so a session at any other weight is rejected rather than recorded.
+The load a Family Member lifts for a given lift's work sets in a session. Established once by that lift's Ramp, then adjusted session-to-session by the existing progression/deload rules. Always a multiple of 2.5kg (a pair of the lightest 1.25kg plates), so it can always be put on the bar: a deload takes 10% off and rounds *down* to the next multiple of 2.5kg, never below the lift's opening weight. A Workout Session can only be logged at each lift's current Work Weight — progression and deload trust the logged weight, so a session at any other weight is rejected rather than recorded.
 _Avoid_: Working weight, target weight
 
 **Body Metric**:

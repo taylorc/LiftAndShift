@@ -9,8 +9,14 @@ public class WorkWeight(FamilyMemberId familyMemberId, Lift lift, WeightKg weigh
 
   public FamilyMemberId FamilyMemberId { get; private set; } = familyMemberId;
   public Lift Lift { get; private set; } = lift;
-  public WeightKg WeightKg { get; private set; } = weightKg;
+  public WeightKg WeightKg { get; private set; } = EnsureLoadable(weightKg);
   public int ConsecutiveFailures { get; private set; }
+
+  /// <summary>
+  /// The plates to load on each side of the bar for this Work Weight, heaviest first. Empty for the bare
+  /// bar and for lifts that don't use plates (Lat Pulldown). Derived, not stored.
+  /// </summary>
+  public IReadOnlyList<decimal> PlatesPerSide => Lift.UsesPlates ? Equipment.PlatesPerSide(WeightKg.Value) : [];
 
   public static WorkWeight CompleteRamp(FamilyMemberId familyMemberId, Lift lift, int finalSetNumber) =>
     new(familyMemberId, lift, WeightKg.From(lift.RampWeightForSet(finalSetNumber)));
@@ -28,7 +34,7 @@ public class WorkWeight(FamilyMemberId familyMemberId, Lift lift, WeightKg weigh
   /// <summary>
   /// Records a session where at least one set for this lift missed its rep target. The first failure
   /// only marks the streak; the second *consecutive* failure at the same Work Weight deloads it by 10%
-  /// (rounded down to the nearest whole kg, never below the lift's opening weight) and resets the
+  /// (rounded down to a multiple of 2.5kg so it stays loadable, never below the lift's opening weight) and resets the
   /// streak. Returns whether this call deloaded (the rule fired, even if the floor left the weight
   /// unchanged) - not whether the weight actually decreased.
   /// </summary>
@@ -53,9 +59,28 @@ public class WorkWeight(FamilyMemberId familyMemberId, Lift lift, WeightKg weigh
     WarmUpCalculator.BuildLadder(Lift, WeightKg, extraSteps);
 
   /// <summary>
-  /// The given fraction of the current Work Weight, rounded down to the nearest whole kg and never
-  /// below the lift's opening weight - the deload rounding rule.
+  /// The given fraction of the current Work Weight, rounded down to a multiple of the smallest loadable
+  /// step (so it can always be put on the bar) and never below the lift's opening weight.
   /// </summary>
-  private WeightKg PercentageOfWorkWeight(decimal percentage) =>
-    WeightKg.From(Math.Max(Lift.OpeningWeightKg, Math.Floor(WeightKg.Value * percentage)));
+  private WeightKg PercentageOfWorkWeight(decimal percentage)
+  {
+    var step = Equipment.SmallestLoadStepKg;
+    var roundedDown = Math.Floor(WeightKg.Value * percentage / step) * step;
+
+    return WeightKg.From(Math.Max(Lift.OpeningWeightKg, roundedDown));
+  }
+
+  // A Work Weight that isn't a multiple of the smallest loadable step can't be put on the bar, and every
+  // later progression would carry the same error forward, so it is refused outright.
+  private static WeightKg EnsureLoadable(WeightKg weightKg)
+  {
+    if (weightKg.Value % Equipment.SmallestLoadStepKg != 0)
+    {
+      throw new ArgumentException(
+        $"A Work Weight must be a multiple of {Equipment.SmallestLoadStepKg}kg to be loadable, but was {weightKg.Value}kg.",
+        nameof(weightKg));
+    }
+
+    return weightKg;
+  }
 }

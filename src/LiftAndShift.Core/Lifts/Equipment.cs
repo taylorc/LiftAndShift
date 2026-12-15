@@ -15,6 +15,12 @@ public static class Equipment
   public static IReadOnlyList<decimal> PlatesKg { get; } = [25m, 20m, 15m, 10m, 5m, 2.5m, 1.25m];
 
   /// <summary>
+  /// The smallest change in load the plates allow: a pair of the lightest plate. Every Work Weight is a
+  /// multiple of this, which is what makes it loadable.
+  /// </summary>
+  public static decimal SmallestLoadStepKg { get; } = 2 * PlatesKg[^1];
+
+  /// <summary>
   /// The plates to load on each side of the bar for the given total load, chosen greedily from heaviest
   /// to lightest. Throws if the load can't be made exactly: every Warm-up ladder load is loadable by
   /// construction, so that is a bug, not user error.

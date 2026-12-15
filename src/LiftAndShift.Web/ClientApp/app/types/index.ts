@@ -35,6 +35,17 @@ export interface Programme {
 
 export interface WorkWeight {
   weightKg: number
+  /** Plates in kg to load on each side, heaviest first. Empty for the bare bar or a stack machine. */
+  platesPerSide: number[]
+}
+
+export type WorkWeightsDetailsByLift = Record<LiftName, WorkWeight | null>
+
+/** One set of a lift's Ramp, as the server describes it. */
+export interface RampSet {
+  setNumber: number
+  weightKg: number
+  platesPerSide: number[]
 }
 
 export interface WarmUpSet {
