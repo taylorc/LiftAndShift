@@ -1,4 +1,4 @@
-import type { LiftName, WorkWeight, WorkWeightsByLift } from '~/types'
+import type { LiftName, WorkWeight, WorkWeightsByLift, WorkWeightsDetailsByLift } from '~/types'
 
 // Fetches the current Work Weight for each named lift, for the active Family Member. A lift that
 // hasn't been Ramped yet has no Work Weight - the API 404s for it, which we treat as `null` rather
@@ -7,14 +7,15 @@ export function useWorkWeights() {
   const api = useApi()
   const identity = useIdentityStore()
 
-  async function fetchWorkWeights(liftNames: LiftName[]): Promise<WorkWeightsByLift> {
+  // The whole Work Weight, including the plates to load per side.
+  async function fetchWorkWeightDetails(liftNames: LiftName[]): Promise<WorkWeightsDetailsByLift> {
     const entries = await Promise.all(
       liftNames.map(async (name) => {
         try {
           const workWeight = await api<WorkWeight>(
             `/FamilyMembers/${identity.familyMemberId}/WorkWeights/${name}`
           )
-          return [name, workWeight.weightKg] as const
+          return [name, workWeight] as const
         } catch {
           return [name, null] as const
         }
@@ -23,5 +24,13 @@ export function useWorkWeights() {
     return Object.fromEntries(entries)
   }
 
-  return { fetchWorkWeights }
+  // Just the weights in kg, for screens that don't show plates.
+  async function fetchWorkWeights(liftNames: LiftName[]): Promise<WorkWeightsByLift> {
+    const details = await fetchWorkWeightDetails(liftNames)
+    return Object.fromEntries(
+      Object.entries(details).map(([name, workWeight]) => [name, workWeight?.weightKg ?? null])
+    )
+  }
+
+  return { fetchWorkWeights, fetchWorkWeightDetails }
 }

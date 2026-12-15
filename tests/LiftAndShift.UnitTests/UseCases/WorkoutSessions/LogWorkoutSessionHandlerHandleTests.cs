@@ -171,6 +171,6 @@ public class LogWorkoutSessionHandlerHandleTests
     var squatOutcome = result.Value.LiftOutcomes.Single(o => o.Lift == Lift.Squat);
     squatOutcome.Successful.ShouldBeFalse();
     squatOutcome.Deloaded.ShouldBeTrue();
-    squatOutcome.NewWeightKg.ShouldBe(WeightKg.From(27)); // floor(30 * 0.9)
+    squatOutcome.NewWeightKg.ShouldBe(WeightKg.From(25)); // 30 * 0.9 = 27, rounded down to a multiple of 2.5
   }
 }

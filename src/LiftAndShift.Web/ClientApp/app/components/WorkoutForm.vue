@@ -4,6 +4,8 @@ import type { Lift, LiftName, WorkoutSessionInput, WorkWeightsByLift } from '~/t
 const props = defineProps<{
   liftsInWorkout: Lift[]
   workWeights: WorkWeightsByLift
+  /** Plates to load per side for each lift's work weight, keyed by lift name. */
+  platesByLift?: Record<LiftName, number[]>
   submitting: boolean
   submitError: string | null
 }>()
@@ -12,6 +14,8 @@ const emit = defineEmits<{
   submit: [payload: WorkoutSessionInput]
   cancel: []
 }>()
+
+const workPlates = (lift: Lift) => platesLabel(props.platesByLift?.[lift.name] ?? [], lift.usesPlates)
 
 const performedOn = ref(todayIsoDate())
 const notes = ref('')
@@ -94,7 +98,14 @@ function submit() {
         <span class="font-display text-2xl font-bold">{{ formatLiftName(lift.name) }}</span>
         <span class="font-display text-2xl font-bold text-iron">{{ workWeights[lift.name] }}kg</span>
       </div>
-      <div class="mt-3 flex flex-wrap gap-4">
+      <p v-if="workPlates(lift)" class="text-right text-xs text-ink/50">{{ workPlates(lift) }}</p>
+      <WarmUpPanel
+        :lift="lift"
+        :work-weight-kg="workWeights[lift.name] ?? null"
+        :show-work-sets="false"
+        compact
+      />
+      <div class="mt-4 flex flex-wrap gap-4">
         <label v-for="(_, setIndex) in repsBySet[lift.name]" :key="setIndex" class="flex flex-col gap-1">
           <span class="text-xs font-medium tracking-widest text-ink/50">SET {{ setIndex + 1 }}</span>
           <input

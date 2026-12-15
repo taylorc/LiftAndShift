@@ -38,6 +38,31 @@ public class WorkWeightApiEndpointsTests(CustomWebApplicationFactory<Program> fa
   }
 
   [Fact]
+  public async Task CompletingRampReturnsThePlatesToLoadPerSide()
+  {
+    int familyMemberId = await CreateFamilyMemberAsync("Plato", "7101");
+
+    var response = await CompleteRampAsync(familyMemberId, "Squat", finalSetNumber: 3); // 30kg
+    var workWeight = await response.Content.ReadFromJsonAsync<WorkWeightRecord>(TestContext.Current.CancellationToken);
+
+    workWeight!.PlatesPerSide.ShouldBe([5m]);
+  }
+
+  [Fact]
+  public async Task GetWorkWeightReturnsPlatesForABarbellLiftAndNoneForAStackMachine()
+  {
+    int familyMemberId = await CreateFamilyMemberAsync("Plum", "7102");
+    await CompleteRampAsync(familyMemberId, "Deadlift", finalSetNumber: 3); // 90kg
+    await CompleteRampAsync(familyMemberId, "LatPulldown", finalSetNumber: 3); // 30kg
+
+    var deadlift = await _client.GetAndDeserializeAsync<WorkWeightRecord>(GetWorkWeightRequest.BuildRoute(familyMemberId, "Deadlift"));
+    var pulldown = await _client.GetAndDeserializeAsync<WorkWeightRecord>(GetWorkWeightRequest.BuildRoute(familyMemberId, "LatPulldown"));
+
+    deadlift.PlatesPerSide.ShouldBe([25m, 10m]);
+    pulldown.PlatesPerSide.ShouldBeEmpty();
+  }
+
+  [Fact]
   public async Task CompletingRampForDeadliftUsesItsOwnOpeningWeightAndIncrement()
   {
     int familyMemberId = await CreateFamilyMemberAsync("Ezra", "2222");

@@ -111,10 +111,10 @@ public class WorkWeightProgressionApiEndpointsTests(CustomWebApplicationFactory<
 
     var squatOutcome = second.LiftOutcomes.Single(o => o.Lift == "Squat");
     squatOutcome.Deloaded.ShouldBeTrue();
-    squatOutcome.NewWeightKg.ShouldBe(27); // floor(30 * 0.9)
+    squatOutcome.NewWeightKg.ShouldBe(25); // 30 * 0.9 = 27, rounded down to a multiple of 2.5
 
     var workWeight = await _client.GetAndDeserializeAsync<WorkWeightRecord>(GetWorkWeightRequest.BuildRoute(familyMemberId, "Squat"));
-    workWeight.WeightKg.ShouldBe(27);
+    workWeight.WeightKg.ShouldBe(25);
     workWeight.ConsecutiveFailures.ShouldBe(0);
   }
 

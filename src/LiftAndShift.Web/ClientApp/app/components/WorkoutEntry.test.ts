@@ -1,8 +1,12 @@
 // @vitest-environment nuxt
-import { describe, expect, it } from 'vitest'
-import { mountSuspended } from '@nuxt/test-utils/runtime'
+import { describe, expect, it, vi } from 'vitest'
+import { mockNuxtImport, mountSuspended } from '@nuxt/test-utils/runtime'
 import type { Lift } from '~/types'
 import WorkoutEntry from './WorkoutEntry.vue'
+
+// The form embeds each lift's warm-up, which loads from the API.
+mockNuxtImport('useApi', () => () => vi.fn().mockResolvedValue([]))
+mockNuxtImport('useIdentityStore', () => () => ({ familyMemberId: 7 }))
 
 const lift = (id: number, name: string, workSetCount = 3): Lift => ({
   id,

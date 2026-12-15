@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Lift } from '~/types'
+import type { Lift, RampSet } from '~/types'
 
 const props = defineProps<{ lift: Lift }>()
 const emit = defineEmits<{ complete: []; cancel: [] }>()
@@ -17,6 +17,31 @@ const submitting = ref(false)
 const currentSetWeight = computed(
   () => props.lift.openingWeightKg + (currentSet.value - 1) * props.lift.incrementKg
 )
+
+// The plates for this set come from the server (it owns the plate maths). They're only a hint, so a
+// failed request just leaves them out - the Ramp itself never waits on, or breaks because of, them.
+const plates = ref<number[] | null>(null)
+let latestRequest = 0
+
+watch(
+  currentSet,
+  async (setNumber) => {
+    const request = ++latestRequest
+    plates.value = null
+    if (!props.lift.usesPlates) return
+
+    try {
+      const rampSet = await api<RampSet>(`/Lifts/${props.lift.name}/Ramp/${setNumber}`)
+      // Ignore an answer for a set the lifter has already moved past.
+      if (request === latestRequest) plates.value = rampSet.platesPerSide
+    } catch {
+      // Plates are optional; carry on without them.
+    }
+  },
+  { immediate: true }
+)
+
+const platesText = computed(() => (plates.value ? platesLabel(plates.value, props.lift.usesPlates) : null))
 
 function nextSet() {
   currentSet.value += 1
@@ -43,6 +68,7 @@ async function finish() {
   <div class="pb-6 pl-4 pr-2">
     <span class="text-sm font-medium tracking-widest text-ink/50">SET {{ currentSet }}</span>
     <div class="font-display text-7xl font-black leading-none text-iron">{{ currentSetWeight }}kg</div>
+    <p v-if="platesText" class="mt-1 text-lg text-ink/70">{{ platesText }}</p>
     <p class="mt-2 text-sm text-ink/60">Load the bar to this weight for 5 reps.</p>
 
     <div class="mt-4 flex flex-wrap gap-3">

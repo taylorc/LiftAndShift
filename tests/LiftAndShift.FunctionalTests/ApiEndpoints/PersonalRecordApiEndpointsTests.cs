@@ -113,13 +113,13 @@ public class PersonalRecordApiEndpointsTests(CustomWebApplicationFactory<Program
 
     await LogWorkoutASessionAsync(familyMemberId, Day1, squatFinalRep: 5); // logged at 30kg, succeeds -> Squat becomes 35kg; PR = 30kg
     await LogWorkoutASessionAsync(familyMemberId, Day2, squatFinalRep: 3); // logged at 35kg, 1st failure, weight unchanged
-    await LogWorkoutASessionAsync(familyMemberId, Day3, squatFinalRep: 3); // logged at 35kg, 2nd consecutive failure -> deloads to 31kg
+    await LogWorkoutASessionAsync(familyMemberId, Day3, squatFinalRep: 3); // logged at 35kg, 2nd consecutive failure -> deloads to 30kg (31.5 rounded down to 2.5)
 
     var currentWorkWeight = await GetCurrentWorkWeightAsync(familyMemberId, "Squat");
-    currentWorkWeight.ShouldBe(31); // confirms the deload actually happened
+    currentWorkWeight.ShouldBe(30); // confirms the deload actually happened
 
     var records = await GetPersonalRecordsAsync(familyMemberId);
-    records.Single(r => r.Lift == "Squat").WeightKg.ShouldBe(30); // the record set on Day1 still stands, unaffected by the deload
+    records.Single(r => r.Lift == "Squat").WeightKg.ShouldBe(30); // the record set on Day1 still stands (the deload lands back on it, but must not replace it)
   }
 
   [Fact]

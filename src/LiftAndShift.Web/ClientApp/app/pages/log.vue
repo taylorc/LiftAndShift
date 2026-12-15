@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type {
   Lift,
+  LiftName,
   PagedResult,
   Programme,
   WorkoutName,
@@ -12,7 +13,7 @@ import type {
 
 const identity = useIdentityStore()
 const api = useApi()
-const { fetchWorkWeights } = useWorkWeights()
+const { fetchWorkWeightDetails } = useWorkWeights()
 
 if (!identity.familyMemberId) {
   await navigateTo('/')
@@ -32,6 +33,7 @@ const suggestedWorkout = computed(() => nextWorkout(latestSession.value?.items[0
 
 const workout = ref<WorkoutName | null>(null)
 const workWeights = ref<WorkWeightsByLift>({})
+const platesByLift = ref<Record<LiftName, number[]>>({})
 const loadingWorkWeights = ref(false)
 const submitting = ref(false)
 const submitError = ref<string | null>(null)
@@ -50,7 +52,13 @@ async function chooseWorkout(choice: WorkoutName) {
   submitError.value = null
   loadingWorkWeights.value = true
 
-  workWeights.value = await fetchWorkWeights(programme.value!.workoutLifts[choice])
+  const details = await fetchWorkWeightDetails(programme.value!.workoutLifts[choice])
+  workWeights.value = Object.fromEntries(
+    Object.entries(details).map(([name, workWeight]) => [name, workWeight?.weightKg ?? null])
+  )
+  platesByLift.value = Object.fromEntries(
+    Object.entries(details).map(([name, workWeight]) => [name, workWeight?.platesPerSide ?? []])
+  )
   loadingWorkWeights.value = false
 }
 
@@ -102,6 +110,7 @@ async function submitSession(payload: WorkoutSessionInput) {
         :workout="workout"
         :lifts-in-workout="liftsInWorkout"
         :work-weights="workWeights"
+        :plates-by-lift="platesByLift"
         :loading-work-weights="loadingWorkWeights"
         :submitting="submitting"
         :submit-error="submitError"
